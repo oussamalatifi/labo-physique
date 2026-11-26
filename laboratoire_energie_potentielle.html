@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Laboratoire interactif — Énergies potentielles</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:#15243d; --muted:#687b96; --navy:#101b30; --navy2:#1b2b46;
+      --blue:#2563eb; --blue2:#eff5ff; --line:#dbe5f1; --surface:#ffffff;
+      --bg:#eff3f9; --orange:#ef9415; --green:#07977d; --red:#e54b52;
+      --shadow:0 9px 30px rgba(22,39,71,.045);
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      font-size:14px; }
+    button, input, select { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible, input:focus-visible { outline:3px solid #98bbff; outline-offset:2px; }
+    button:disabled { cursor:not-allowed; opacity:.48; }
+    .hero { background:var(--navy); color:white; padding:20px max(22px,calc((100vw - 1540px)/2));
+      display:flex; flex-wrap:wrap; align-items:center; gap:18px; justify-content:space-between;
+      border-bottom:3px solid #f0a12b; }
+    .brand { display:flex; align-items:center; gap:16px; min-width:0; }
+    .brand-mark { flex:none; width:58px; height:58px; display:grid; place-items:center;
+      font-size:21px; font-weight:900; color:#15243b; background:linear-gradient(135deg,#ffc65a,#f18a12);
+      border-radius:15px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.09); }
+    .hero-eyebrow { display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+      color:#aabbd4; font-size:12px; letter-spacing:.15px; margin-bottom:6px; }
+    .hero-eyebrow strong { color:#ffe0a4; background:#3a3440; padding:5px 9px;
+      border:1px solid #755933; border-radius:7px; font-size:11px; }
+    h1 { margin:0; font-size:clamp(20px,2.3vw,27px); line-height:1.25; letter-spacing:-.65px; }
+    .hero-meta { display:flex; gap:9px; flex-wrap:wrap; align-items:center; justify-content:flex-end; }
+    .hero-chip { padding:10px 12px; background:#1e2d49; border:1px solid #354662;
+      border-radius:11px; color:#c9d8ed; white-space:nowrap; font-size:12px; }
+    .hero-chip b { color:#ffbf52; }
+    .main { max-width:1540px; margin:0 auto; padding:21px 22px 40px; }
+    .activity-bar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px; margin-bottom:17px; }
+    .activity-tab { text-align:left; border:1px solid var(--line); border-radius:12px;
+      display:flex; align-items:center; gap:10px; background:white; color:#485e7b;
+      min-height:66px; padding:10px 12px; transition:all .18s; box-shadow:var(--shadow); }
+    .activity-tab:hover { border-color:#8baef7; color:#1f49ab; transform:translateY(-1px); }
+    .activity-tab.active { border-color:#2e69ef; color:#184fc5; background:#eff5ff;
+      box-shadow:0 0 0 1px #2e69ef inset; }
+    .tab-num { font-size:13px; font-weight:800; width:31px; height:31px; border-radius:9px;
+      background:#f0f4f9; flex:none; display:grid; place-items:center; }
+    .activity-tab.active .tab-num { background:#2563eb; color:white; }
+    .tab-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .tab-text b { font-size:12px; line-height:1.23; }
+    .tab-text small { color:#8a9ab0; font-size:11px; }
+    .lesson-head { display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap; margin-bottom:13px; }
+    .lesson-head h2 { font-size:19px; margin:0; letter-spacing:-.4px; }
+    .lesson-head p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .tag { background:#e8f5ee; color:#08715d; font-size:11px; font-weight:700;
+      border:1px solid #bee4d3; border-radius:30px; padding:7px 10px; }
+    .phase-bar { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+    .phase-btn { background:white; border:1px solid var(--line); border-radius:30px;
+      padding:9px 13px; color:#667a94; font-size:12px; font-weight:650; }
+    .phase-btn:hover { border-color:#93b5f6; }
+    .phase-btn.active { color:white; background:#243f77; border-color:#243f77; }
+    .lab-grid { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(340px,0.9fr);
+      gap:17px; align-items:start; }
+    .panel { background:var(--surface); border:1px solid var(--line); border-radius:18px;
+      box-shadow:var(--shadow); overflow:hidden; }
+    .panel-pad { padding:19px; }
+    .lab-toolbar { display:flex; gap:10px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; padding:14px 18px; border-bottom:1px solid var(--line); }
+    .toolbar-label { font-size:12px; font-weight:800; letter-spacing:.4px; color:#677c99; text-transform:uppercase; }
+    .toolbar-actions { display:flex; gap:7px; flex-wrap:wrap; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px;
+      font-size:12px; font-weight:750; padding:10px 13px; border-radius:10px;
+      border:1px solid #c9d8ed; color:#2e4c78; background:#fff; min-height:39px; }
+    .btn:hover { background:#f1f6ff; border-color:#92b4f6; }
+    .btn-primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .btn-primary:hover { background:#1b53ca; border-color:#1b53ca; }
+    .btn-soft { background:#edf4ff; border-color:#edf4ff; color:#225bca; }
+    .btn-danger { color:#b93740; }
+    .scene { min-height:390px; position:relative; background:#fbfdff; }
+    .scene svg { display:block; width:100%; height:auto; min-height:300px; }
+    .scene-status { padding:12px 17px; border-top:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+      font-size:12px; color:#536a87; }
+    .status-dot { display:inline-block; vertical-align:middle; width:8px; height:8px;
+      border-radius:100%; background:#f2b340; margin-right:7px; }
+    .status-dot.run { background:#0cab80; box-shadow:0 0 0 4px #d9f7ec; }
+    .speed-switch { display:flex; gap:4px; background:#eef2f7; padding:3px; border-radius:9px; }
+    .speed-switch button { border:0; border-radius:6px; background:transparent; color:#586d88;
+      padding:5px 8px; font-weight:700; font-size:11px; }
+    .speed-switch button.on { background:white; color:#205bd2; box-shadow:0 1px 4px #d0dbea; }
+    .chart-panel { padding:15px 17px 13px; border-top:1px solid var(--line); }
+    .chart-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+    .chart-head h3 { font-size:13px; margin:0; }
+    .chart-head span { font-size:11px; color:var(--muted); }
+    #chart { margin-top:4px; }
+    #chart svg { display:block; width:100%; max-height:220px; }
+    .right-rail { display:flex; flex-direction:column; gap:15px; }
+    .card-title { font-size:12px; letter-spacing:.5px; text-transform:uppercase;
+      color:#899ab2; font-weight:850; margin:0 0 15px; }
+    .slider-item { margin:15px 0 21px; }
+    .slider-item:first-child { margin-top:0; }
+    .slider-label { display:flex; justify-content:space-between; gap:8px; align-items:baseline;
+      margin-bottom:8px; font-size:12px; color:#344d70; font-weight:650; }
+    .slider-val { color:#205bd2; font-weight:850; font-size:13px; white-space:nowrap; }
+    input[type="range"] { appearance:none; -webkit-appearance:none; width:100%; height:6px;
+      background:#e6edf7; border-radius:9px; cursor:pointer; accent-color:#2563eb; margin:7px 0; }
+    input[type="range"]::-webkit-slider-thumb { appearance:none; -webkit-appearance:none;
+      width:18px; height:18px; background:#2563eb; border:3px solid white;
+      border-radius:50%; box-shadow:0 1px 5px rgba(26,60,119,.28); }
+    input[type="range"]::-moz-range-thumb { width:13px; height:13px; background:#2563eb;
+      border:3px solid white; border-radius:50%; box-shadow:0 1px 5px rgba(26,60,119,.28); }
+    .slider-ends { display:flex; justify-content:space-between; color:#91a1b7; font-size:10px; }
+    .metrics { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .metric { background:#f5f8fc; border:1px solid #e7edf5; padding:12px;
+      border-radius:11px; min-width:0; }
+    .metric-title { color:#7588a3; font-size:10px; text-transform:uppercase;
+      font-weight:800; letter-spacing:.35px; }
+    .metric-value { margin:6px 0 3px; color:#1d3456; font-size:clamp(17px,1.7vw,21px);
+      font-weight:850; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+    .metric-small { font-size:10px; color:#8596ac; min-height:16px; }
+    .formula { background:#edf4ff; border:1px solid #dbe8ff; padding:11px 12px;
+      margin-top:12px; color:#184b9c; font-weight:750; text-align:center;
+      font-family:Cambria,"Cambria Math","Times New Roman",serif; font-size:17px; border-radius:10px; }
+    .dark-panel { background:#17253e; border:1px solid #17253e; color:#d8e5fa;
+      padding:19px; border-radius:18px; box-shadow:var(--shadow); }
+    .dark-title { color:#fcbf59; letter-spacing:.5px; font-size:11px;
+      font-weight:850; text-transform:uppercase; margin:0 0 12px; }
+    .dark-panel p { font-size:13px; line-height:1.7; margin:0 0 12px; }
+    .dark-panel p:last-child { margin-bottom:0; }
+    .dark-note { padding:10px 11px; margin-top:12px; background:#253855;
+      border-radius:9px; border-left:3px solid #f8b748; color:#dfe9f9;
+      font-size:12px; line-height:1.55; }
+    .bottom-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);
+      gap:17px; margin-top:17px; }
+    .section-header { display:flex; align-items:center; gap:9px; justify-content:space-between;
+      flex-wrap:wrap; margin-bottom:13px; }
+    .section-header h3 { margin:0; font-size:16px; }
+    .section-header small { color:#92a0b1; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:11px; }
+    table { border-collapse:collapse; width:100%; font-size:12px; text-align:left; }
+    th { background:#f0f5fc; color:#59718e; font-size:11px; font-weight:800; }
+    td,th { padding:10px 12px; border-bottom:1px solid #e9eef5; white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    .empty { border:1px dashed #cbd8ea; padding:20px; color:#8193ad;
+      text-align:center; background:#fafcff; font-size:12px; border-radius:11px; }
+    .table-actions { margin-top:11px; display:flex; flex-wrap:wrap; gap:7px; }
+    .quiz-question { font-size:13px; font-weight:740; line-height:1.5; margin:6px 0 11px; }
+    .quiz-options { display:grid; gap:8px; }
+    .quiz-opt { padding:10px 11px; font-size:12px; border-radius:9px;
+      border:1px solid #dbe4f0; text-align:left; background:#fff; color:#425c7a; }
+    .quiz-opt:hover { border-color:#94b8f9; }
+    .quiz-opt.selected { border-color:#2563eb; background:#f0f6ff; }
+    .quiz-opt.correct { border-color:#13a282; background:#ecfcf5; color:#087962; }
+    .quiz-opt.wrong { border-color:#eb777e; background:#fff0f1; color:#a83441; }
+    .feedback { margin-top:10px; border-radius:9px; padding:10px 12px; font-size:12px;
+      line-height:1.5; background:#eef7ff; color:#305c87; }
+    .feedback.good { background:#e7f8f0; color:#086a56; }
+    .feedback.bad { background:#fff3e8; color:#82501c; }
+    .foot { padding:20px 0 0; color:#9aabc0; font-size:11px; text-align:center; }
+    .warning-banner { background:#fff4e7; color:#9a5d1e; border:1px solid #f7dfb5;
+      border-radius:9px; font-size:12px; padding:11px; margin-top:9px; line-height:1.55; }
+    .svg-label { font-family:Inter,"Segoe UI",sans-serif; font-size:15px; fill:#2b4160; }
+    .svg-small { font-family:Inter,"Segoe UI",sans-serif; font-size:12px; fill:#667c99; }
+    @media(max-width:1100px) {
+      .activity-bar { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .lab-grid { grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr); }
+      .brand { flex:1 1 100%; } .hero-meta { justify-content:flex-start; }
+    }
+    @media(max-width:760px) {
+      .hero { padding:16px; } .brand-mark { width:48px;height:48px; }
+      .main { padding:14px 10px 28px; }
+      .activity-bar { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .activity-tab { padding:8px; min-height:60px; }
+      .tab-text b { font-size:11px; } .tab-text small { font-size:10px; }
+      .lab-grid,.bottom-grid { grid-template-columns:minmax(0,1fr); gap:11px; }
+      .right-rail { gap:11px; } .panel-pad { padding:15px; }
+      .hero-chip { padding:7px 9px; } .phase-btn { font-size:11px; padding:8px 10px; }
+      .scene { min-height:220px; } .scene svg { min-height:205px; }
+      .lab-toolbar { padding:12px; } .metrics { grid-template-columns:1fr 1fr; }
+      .metric-value { font-size:19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">TP</div>
+      <div>
+        <div class="hero-eyebrow"><strong>1RE BAC SCIENCES EXPÉRIMENTALES & MATHÉMATIQUES</strong><span>Physique · Mécanique</span></div>
+        <h1>Laboratoire interactif — Énergies potentielles</h1>
+      </div>
+    </div>
+    <div class="hero-meta"><div class="hero-chip">Pesanteur <b>E<sub>pp</sub></b></div>
+      <div class="hero-chip">Élasticité <b>E<sub>pe</sub></b></div>
+      <div class="hero-chip">g = <b>9,81 N·kg⁻¹</b></div></div>
+  </header>
+
+  <main class="main">
+    <nav class="activity-bar" id="activity-bar" aria-label="Choisir une activité"></nav>
+    <div class="lesson-head"><div><h2 id="lesson-title"></h2><p id="lesson-subtitle"></p></div>
+      <span class="tag">Mode expérimentation guidée</span></div>
+    <div class="phase-bar" id="phase-bar" aria-label="Choisir une étape"></div>
+
+    <div class="lab-grid">
+      <section class="panel">
+        <div class="lab-toolbar"><span class="toolbar-label" id="experiment-label"></span>
+          <div class="toolbar-actions" id="scene-actions"></div></div>
+        <div class="scene" id="scene" role="img" aria-label="Schéma interactif de l'expérience"></div>
+        <div class="scene-status"><span id="scene-status"></span><div id="cadence"></div></div>
+        <div class="chart-panel"><div class="chart-head"><h3 id="chart-title"></h3><span id="chart-hint"></span></div>
+          <div id="chart"></div></div>
+      </section>
+
+      <aside class="right-rail">
+        <section class="panel panel-pad"><h3 class="card-title">Paramètres de l'expérience</h3><div id="controls"></div></section>
+        <section class="panel panel-pad"><h3 class="card-title">Mesures en temps réel</h3>
+          <div class="metrics" id="metrics"></div><div class="formula" id="formula"></div>
+          <div id="physics-notice"></div></section>
+        <section class="dark-panel"><h3 class="dark-title" id="protocol-title"></h3>
+          <p id="protocol-text"></p><div class="dark-note" id="pedago-note"></div></section>
+      </aside>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel panel-pad">
+        <div class="section-header"><h3>Carnet d'observations</h3><small id="log-count">0 mesure</small></div>
+        <div id="table-area"></div><div class="table-actions">
+          <button class="btn btn-primary" id="record-btn">+ Enregistrer la mesure</button>
+          <button class="btn" id="csv-btn">Télécharger le CSV</button>
+          <button class="btn btn-danger" id="clear-btn">Effacer les mesures</button>
+        </div>
+      </section>
+      <section class="panel panel-pad"><div class="section-header"><h3>Je vérifie ma compréhension</h3><small>Autoévaluation</small></div>
+        <div id="quiz"></div></section>
+    </div>
+    <footer class="foot">Simulation pédagogique idéale · Les modèles négligent la résistance de l'air, sauf mention contraire · Unités SI</footer>
+  </main>
+
+  <script>
+  'use strict';
+  const G = 9.81;
+  const BLUE='#2563eb', TEAL='#07977d', ORANGE='#e99819', RED='#e54b52', INK='#203656';
+  const $ = id => document.getElementById(id);
+  const fmt = (n,d=2) => Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const safe = n => Number.isFinite(n) ? n : 0;
+  const cap = (x,a,b) => Math.max(a,Math.min(b,x));
+  const titles = [
+    ['00','Situation de départ','Chute d’un objet'],
+    ['01','Énergie potentielle de pesanteur','Altitude et référence'],
+    ['02','Travail du poids','Énergie mécanique'],
+    ['03','Énergie potentielle élastique','Ressort et déformation'],
+    ['04','Bilan énergétique','Effet des frottements']
+  ];
+  const stages = [
+    ['Observer le dispositif','Déclencher la chute','Formuler la problématique'],
+    ['Influence de la masse et de z','Choisir la référence z₀','Explorer les valeurs négatives'],
+    ['Étudier le travail du poids','Relier travail et vitesse','Comparer montée et descente'],
+    ['Compression et extension','Influence de la raideur','Lire la courbe Epe(x)'],
+    ['Sans frottements','Introduire les frottements','Établir le bilan']
+  ];
+  const protocols = [
+    [
+      ['Observer la situation','Modifiez la masse et la hauteur du corps avant sa libération. Comparez les valeurs initiales de l’énergie potentielle.','Question : à masse constante, que devient Epp si la hauteur double ?'],
+      ['Réaliser l’expérience','Cliquez sur « Lancer la chute » et suivez l’altitude, la vitesse et les échanges d’énergie. Répétez pour deux hauteurs différentes.','La déformation du sol après l’impact est une illustration qualitative, et non une loi de pénétration.'],
+      ['Construire la problématique','Identifiez l’énergie liée à la position du corps et celle qu’il acquiert en se déplaçant. Proposez une question sur leur transformation.','Problématique : comment l’énergie associée à l’altitude se transforme-t-elle pendant la chute ?']
+    ],
+    [
+      ['Expérience 1','Fixez z₀ à 0 m. Faites varier d’abord z, puis m. Observez la variation de l’énergie potentielle et la pente du graphique.','À z − z₀ constant, si m double, Epp double.'],
+      ['Expérience 2','Conservez la même masse et la même altitude, puis déplacez le niveau de référence z₀. Repérez où Epp devient nulle.','La valeur de Epp dépend du niveau de référence choisi. Ses variations entre deux points n’en dépendent pas.'],
+      ['Expérience 3','Choisissez z inférieur à z₀, par exemple z = 0 m et z₀ = 2 m. Lisez le signe de Epp et expliquez-le.','Une énergie potentielle négative est possible : seul le niveau zéro a été déplacé.']
+    ],
+    [
+      ['Expérience 1','Choisissez deux altitudes zA et zB. Identifiez si le poids effectue un travail moteur, résistant ou nul.','WAB(P) = mg(zA − zB) = Epp(A) − Epp(B).'],
+      ['Expérience 2','Réglez une vitesse initiale en A, puis comparez les énergies cinétiques en A et en B sans frottement.','Si l’énergie cinétique calculée en B est négative, B n’est pas accessible avec ces conditions initiales.'],
+      ['Expérience 3','Inversez les positions de A et B sans modifier les autres paramètres. Comparez les signes des travaux.','Lors d’une montée, le travail du poids est négatif ; lors d’une descente, il est positif.']
+    ],
+    [
+      ['Expérience 1','Comparez une compression x = −0,40 m et une extension x = +0,40 m à raideur constante.','L’énergie potentielle élastique est identique pour deux déformations opposées de même valeur absolue.'],
+      ['Expérience 2','Fixez x à une valeur non nulle et faites varier k. Observez la force de rappel et l’énergie stockée.','À x constant, Epe et la valeur absolue de la force de rappel sont proportionnelles à k.'],
+      ['Expérience 3','Repérez le minimum de la parabole, puis doublez la valeur absolue de x. Comparez les énergies.','L’énergie est proportionnelle à x² : multiplier |x| par 2 multiplie Epe par 4.']
+    ],
+    [
+      ['Expérience 1','Réglez les frottements sur 0 %, puis déplacez le curseur de position. Comparez Ec, Epp et Em.','Dans ce modèle sans frottement, l’énergie mécanique Em se conserve.'],
+      ['Expérience 2','Augmentez les frottements puis observez la diminution de Em et l’augmentation de l’énergie dissipée.','Le travail des frottements est négatif : ΔEm = Wf.'],
+      ['Expérience 3','Enregistrez plusieurs états et établissez un bilan incluant l’énergie dissipée dans le milieu extérieur.','Le total Ec + Epp + énergie dissipée reste égal à l’énergie initiale dans le modèle.']
+    ]
+  ];
+  const quizzes = [
+    {q:'Lors d’une chute sans frottements, quelle grandeur augmente avant le contact avec le sol ?',a:['L’énergie potentielle de pesanteur','L’énergie cinétique','La masse de l’objet'],c:1,why:'La vitesse augmente, donc Ec = ½mv² augmente pendant que Epp diminue.'},
+    {q:'Si l’on relève le niveau de référence z₀, à position z constante, que devient Epp ?',a:['Elle augmente','Elle reste forcément constante','Elle diminue'],c:2,why:'Epp = mg(z − z₀). Augmenter z₀ diminue z − z₀.'},
+    {q:'Lorsqu’un corps monte de A vers B, le travail du poids est…',a:['Positif','Négatif','Toujours nul'],c:1,why:'Puisque zB > zA, WAB(P) = mg(zA − zB) < 0.'},
+    {q:'Que vaut Epe si l’allongement passe de +0,20 m à −0,20 m ?',a:['La même valeur','L’opposé','Zéro'],c:0,why:'Epe = ½kx² : le carré élimine le signe de x.'},
+    {q:'En présence de frottements, quelle relation est correcte ?',a:['Em reste constante dans tous les cas','ΔEm = Wf < 0','Epp + Ec augmente toujours'],c:1,why:'Le travail négatif de la force de frottement diminue l’énergie mécanique.'}
+  ];
+  const state={
+    act:0, phases:[0,0,0,0,0], speed:.2, logs:[], responses:{},
+    p:[
+      {m:1.0,h:3.0},
+      {m:2.0,z:3.0,z0:0.0},
+      {m:1.5,za:4.0,zb:1.0,va:0.0},
+      {k:60,x:.30},
+      {m:1.0,h:4.0,r:0,pos:.50}
+    ],
+    fall:{running:false,ended:false,t:0,last:0,raf:0}
+  };
+  function getVals(){
+    const a=state.act,p=state.p[a];
+    if(a===0){const tf=Math.sqrt(2*p.h/G),t=cap(state.fall.t,0,tf),h=Math.max(0,p.h-.5*G*t*t);
+      return {...p,hNow:h,t,v:G*t,epp:p.m*G*h,ec:.5*p.m*(G*t)**2,e0:p.m*G*p.h,tf};}
+    if(a===1) return {...p,epp:p.m*G*(p.z-p.z0),diff:p.z-p.z0};
+    if(a===2){const epA=p.m*G*p.za,epB=p.m*G*p.zb,ecA=.5*p.m*p.va**2;
+      const ecB=ecA+epA-epB,ok=ecB>=-1e-9;
+      return {...p,epA,epB,ecA,ecB,work:epA-epB,ok,vb:ok?Math.sqrt(2*Math.max(0,ecB)/p.m):null};}
+    if(a===3) return {...p,epe:.5*p.k*p.x**2,force:-p.k*p.x};
+    const z=p.h*(1-p.pos),e0=p.m*G*p.h,loss=e0*p.pos*p.r/100;
+    const ec=e0*p.pos-loss,epp=p.m*G*z,em=ec+epp;
+    return {...p,z,e0,loss,ec,epp,em,dEm:em-e0,f:p.r/100*p.m*G};
+  }
+  function slider(key,label,min,max,step,unit,decimals=2){
+    const val=state.p[state.act][key];
+    return `<div class="slider-item"><label class="slider-label" for="s-${key}"><span>${label}</span><span class="slider-val" id="v-${key}">${fmt(val,decimals)} ${unit}</span></label>
+      <input id="s-${key}" type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}">
+      <div class="slider-ends"><span>${fmt(min,decimals)} ${unit}</span><span>${fmt(max,decimals)} ${unit}</span></div></div>`;
+  }
+  function renderControls(){
+    const a=state.act;
+    const blocks=[
+      slider('h','Hauteur de départ h',.5,5,.1,'m',1)+slider('m','Masse de l’objet m',.2,3,.1,'kg',1),
+      slider('m','Masse du corps m',.5,5,.5,'kg',1)+slider('z','Altitude z',-2,6,.5,'m',1)+slider('z0','Niveau de référence z₀',-2,4,.5,'m',1),
+      slider('m','Masse du corps m',.5,4,.5,'kg',1)+slider('za','Altitude initiale zA',0,6,.5,'m',1)+slider('zb','Altitude finale zB',0,6,.5,'m',1)+slider('va','Vitesse initiale vA',0,10,.5,'m/s',1),
+      slider('k','Raideur du ressort k',10,200,5,'N/m',0)+slider('x','Allongement algébrique x',-.8,.8,.05,'m',2),
+      slider('m','Masse du corps m',.5,3,.5,'kg',1)+slider('h','Hauteur initiale h₀',1,5,.5,'m',1)+slider('r','Frottements en % du poids',0,80,5,'%',0)+slider('pos','Avancement de la descente',0,1,.05,'',2)
+    ];
+    $('controls').innerHTML=blocks[a];
+    $('controls').querySelectorAll('input[type="range"]').forEach(node=>node.addEventListener('input',event=>{
+      const k=event.target.dataset.key, value=Number(event.target.value);
+      state.p[state.act][k]=value;
+      const decimals=(event.target.step.split('.')[1]||'').length;
+      const unit=node.closest('.slider-item').querySelector('.slider-val').textContent.split(' ').slice(1).join(' ');
+      $('v-'+k).textContent=fmt(value,decimals)+(unit?' '+unit:'');
+      if(state.act===0) resetFall(false);
+      update();
+    }));
+  }
+  function renderNav(){
+    $('activity-bar').innerHTML=titles.map((a,i)=>`<button class="activity-tab ${state.act===i?'active':''}" data-act="${i}" aria-pressed="${state.act===i}">
+      <span class="tab-num">${a[0]}</span><span class="tab-text"><b>${a[1]}</b><small>${a[2]}</small></span></button>`).join('');
+    $('activity-bar').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+      if(state.act===0)stopFall();state.act=Number(b.dataset.act);renderAll();
+    }));
+  }
+  function renderPhases(){
+    const a=state.act;
+    $('phase-bar').innerHTML=stages[a].map((t,i)=>`<button class="phase-btn ${state.phases[a]===i?'active':''}" data-phase="${i}">${i+1}. ${t}</button>`).join('');
+    $('phase-bar').querySelectorAll('[data-phase]').forEach(b=>b.addEventListener('click',()=>{
+      state.phases[state.act]=Number(b.dataset.phase);renderPhases();renderProtocol();
+    }));
+  }
+  function renderActions(){
+    const a=state.act,f=state.fall;
+    $('experiment-label').textContent=['Étude expérimentale de la chute','Influence de la position et de la référence','Déplacement entre A et B','Ressort idéal — loi de Hooke','Échanges et dissipation d’énergie'][a];
+    if(a===0){
+      $('scene-actions').innerHTML=`<button class="btn btn-primary" id="launch">${f.running?'Mettre en pause':f.ended?'Rejouer la chute':f.t>0?'Reprendre la chute':'Lancer la chute'}</button>
+      <button class="btn" id="reset-fall">Recommencer</button>`;
+      $('launch').addEventListener('click',()=>f.running?stopFall():startFall());
+      $('reset-fall').addEventListener('click',()=>resetFall(true));
+    } else {
+      $('scene-actions').innerHTML='<button class="btn btn-soft" id="record-top">+ Conserver cette mesure</button>';
+      $('record-top').addEventListener('click',record);
+    }
+    $('cadence').innerHTML=a===0?`<div class="speed-switch" aria-label="Vitesse de lecture">
+      ${[[.2,'0,2×'],[.5,'0,5×'],[1,'1×']].map(s=>`<button data-speed="${s[0]}" class="${state.speed===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>`:'';
+    $('cadence').querySelectorAll('[data-speed]').forEach(b=>b.addEventListener('click',()=>{
+      state.speed=Number(b.dataset.speed);renderActions();
+    }));
+  }
+  function renderProtocol(){
+    const [title,detail,note]=protocols[state.act][state.phases[state.act]];
+    $('protocol-title').textContent=title;
+    $('protocol-text').textContent=detail;
+    $('pedago-note').textContent=note;
+  }
+  function stopFall(){
+    state.fall.running=false;cancelAnimationFrame(state.fall.raf);
+    if(state.act===0)renderActions();
+  }
+  function resetFall(render=true){
+    stopFall();Object.assign(state.fall,{t:0,ended:false,last:0});
+    if(render){renderActions();update();}
+  }
+  function startFall(){
+    const f=state.fall;
+    if(f.ended){f.t=0;f.ended=false;}
+    f.running=true;f.last=performance.now();renderActions();
+    function frame(now){
+      if(!f.running)return;
+      const dt=Math.min((now-f.last)/1000,.05);f.last=now;
+      f.t+=dt*state.speed;
+      const tf=Math.sqrt(2*state.p[0].h/G);
+      if(f.t>=tf){f.t=tf;f.running=false;f.ended=true;}
+      update(true);
+      if(f.running)f.raf=requestAnimationFrame(frame);
+      else {renderActions();update();}
+    }
+    f.raf=requestAnimationFrame(frame);
+  }
+  function svgBegin(){return `<svg viewBox="0 0 960 450" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#e7edf6" stroke-width="1"/></pattern>
+    <linearGradient id="ball" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5ca7ff"/><stop offset="1" stop-color="#1f59d0"/></linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5f8fd"/><stop offset="1" stop-color="#d5e1f0"/></linearGradient>
+    <marker id="arrowB" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="${BLUE}"/></marker>
+    <marker id="arrowR" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L8 4 L0 8 Z" fill="${RED}"/></marker></defs>
+    <rect width="960" height="450" fill="#fbfdff"/><rect width="960" height="450" fill="url(#grid)"/>`;}
+  function svgText(x,y,value,extra=''){return `<text x="${x}" y="${y}" class="svg-label" ${extra}>${value}</text>`;}
+  function svgTag(x,y,label,color='#eff5ff',text='#235cba'){
+    const width=25+label.length*7.6;
+    return `<g><rect x="${x}" y="${y-20}" rx="8" width="${width}" height="29" fill="${color}" stroke="${color}"/><text x="${x+12}" y="${y}" font-size="13" font-weight="700" fill="${text}">${label}</text></g>`;
+  }
+  function sceneFall(v){
+    const cy=337-50*v.hNow, initial=337-50*v.h, impact=state.fall.ended;
+    return svgBegin()+`
+      <rect x="75" y="355" width="790" height="70" fill="#dce7f1"/>
+      <path d="M75 355H865" stroke="#7690a9" stroke-width="3"/>
+      <path d="M290 355 Q390 ${impact?381:355} 490 355" fill="#becedf" stroke="#9db2c7" stroke-width="2"/>
+      <line x1="150" y1="63" x2="150" y2="355" stroke="#92a6bf" stroke-width="2"/>
+      ${[0,1,2,3,4,5].map(n=>{let y=337-n*50;return `<path d="M144 ${y}h13" stroke="#7890a9" stroke-width="2"/>${svgText(110,y+5,n+' m','font-size="13" fill="#69809e"')}`;}).join('')}
+      <line x1="150" y1="${initial}" x2="390" y2="${initial}" stroke="#9dc5ff" stroke-dasharray="6 5" stroke-width="2"/>
+      <line x1="210" y1="337" x2="210" y2="${cy}" stroke="${BLUE}" stroke-width="2.5" stroke-dasharray="6 5"/>
+      ${svgTag(215,(cy+337)/2,`z = ${fmt(v.hNow,2)} m`)}
+      <ellipse cx="390" cy="355" rx="38" ry="8" fill="#738ba5" opacity=".25"/>
+      <circle cx="390" cy="${cy}" r="19" fill="url(#ball)" stroke="#164294" stroke-width="2.5"/>
+      <circle cx="383" cy="${cy-8}" r="6" fill="#cfe8ff" opacity=".65"/>
+      ${svgText(420,cy+5,`m = ${fmt(v.m,1)} kg`,'font-weight="700"')}
+      ${svgTag(610,97,impact?'Impact observé':state.fall.running?'Objet en chute':'Objet prêt à être lâché',impact?'#fff0e9':'#e8f6f2',impact?'#b85d1e':'#007f6b')}
+      ${svgText(610,154,`v = ${fmt(v.v,2)} m/s`,'font-size="21" font-weight="800" fill="#163d88"')}
+      ${svgText(610,184,`t = ${fmt(v.t,2)} s`,'font-size="17"')}
+      <rect x="610" y="216" rx="9" width="240" height="18" fill="#e1eafa"/>
+      <rect x="610" y="216" rx="9" width="${240*(v.epp/(v.e0||1))}" height="18" fill="${BLUE}"/>
+      <text x="610" y="258" class="svg-small">Part d'énergie potentielle initiale</text>
+      <path d="M80 425H860" stroke="#a4b4c9" stroke-width="1"/>
+      <text x="79" y="404" font-size="12" fill="#8ca0b9">Sol supposé horizontal · Résistance de l’air négligée</text>
+      </svg>`;
+  }
+  function sceneGravity(v){
+    const toY=z=>350-(z+2)*35,y=toY(v.z),y0=toY(v.z0),col=v.epp>=0?TEAL:RED;
+    const l1=Math.min(y,y0),len=Math.abs(y-y0);
+    return svgBegin()+`
+      <line x1="148" y1="64" x2="148" y2="362" stroke="#839bb8" stroke-width="2"/>
+      ${[-2,0,2,4,6].map(z=>`<path d="M142 ${toY(z)}h14" stroke="#839bb8" stroke-width="2"/><text x="99" y="${toY(z)+5}" class="svg-small">${z} m</text>`).join('')}
+      <path d="M148 ${y0}H846" stroke="${TEAL}" stroke-width="3" stroke-dasharray="9 6"/>
+      ${svgTag(617,y0-16,`Référence z₀ = ${fmt(v.z0,1)} m`,'#e7f7f3','#087f67')}
+      <line x1="270" y1="${l1}" x2="270" y2="${l1+len}" stroke="${BLUE}" stroke-width="3"/>
+      <path d="M260 ${y}h20M260 ${y0}h20" stroke="${BLUE}" stroke-width="2"/>
+      ${svgTag(300,(y+y0)/2,`z − z₀ = ${fmt(v.diff,1)} m`)}
+      <rect x="450" y="${y-24}" width="62" height="48" rx="9" fill="url(#ball)" stroke="#224ca7" stroke-width="3"/>
+      <text x="481" y="${y+6}" fill="white" text-anchor="middle" font-size="18" font-weight="800">m</text>
+      <path d="M512 ${y}H610" stroke="#91b9f2" stroke-dasharray="6 6" stroke-width="2"/>
+      ${svgTag(620,y-1,`z = ${fmt(v.z,1)} m`)}
+      <rect x="676" y="285" width="180" height="58" rx="10" fill="${v.epp>=0?'#eaf8f2':'#fff0f0'}"/>
+      <text x="691" y="306" font-size="12" fill="#7891a8">Signe de Epp</text>
+      <text x="691" y="330" font-size="19" font-weight="800" fill="${col}">${v.epp>0?'Positive':v.epp<0?'Négative':'Nulle'}</text>
+      <text x="86" y="417" font-size="13" fill="#8ba0ba">Le zéro de l’énergie potentielle est choisi librement.</text></svg>`;
+  }
+  function sceneWork(v){
+    const toY=z=>351-z*43,ya=toY(v.za),yb=toY(v.zb),col=v.work>0?TEAL:v.work<0?RED:'#7890a9';
+    return svgBegin()+`
+      <path d="M92 351H856" stroke="#a8bbd0" stroke-width="3"/>
+      <path d="M156 68V351" stroke="#a8bbd0" stroke-width="2"/>
+      ${[0,2,4,6].map(z=>`<path d="M149 ${toY(z)}h14" stroke="#a8bbd0" stroke-width="2"/><text x="116" y="${toY(z)+4}" class="svg-small">${z} m</text>`).join('')}
+      <line x1="172" y1="${ya}" x2="344" y2="${ya}" stroke="#a7c6fc" stroke-width="2" stroke-dasharray="7 5"/>
+      <line x1="172" y1="${yb}" x2="645" y2="${yb}" stroke="#a7c6fc" stroke-width="2" stroke-dasharray="7 5"/>
+      <rect x="328" y="${ya-25}" width="55" height="50" rx="9" fill="url(#ball)" stroke="#2853aa" stroke-width="3"/>
+      <text x="355" y="${ya+6}" fill="white" font-size="19" font-weight="850" text-anchor="middle">A</text>
+      <rect x="636" y="${yb-25}" width="55" height="50" rx="9" fill="${v.ok?TEAL:'#d59926'}" stroke="${v.ok?'#006d60':'#986b1a'}" stroke-width="3"/>
+      <text x="664" y="${yb+6}" fill="white" font-size="19" font-weight="850" text-anchor="middle">B</text>
+      <path d="M407 ${ya} Q523 ${(ya+yb)/2-40} 618 ${yb}" fill="none" stroke="${BLUE}" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#arrowB)"/>
+      ${svgTag(245,ya-36,`zA = ${fmt(v.za,1)} m`)}
+      ${svgTag(710,yb-2,`zB = ${fmt(v.zb,1)} m`,'#e7f7f3','#087f67')}
+      <path d="M790 155V238" stroke="${RED}" stroke-width="4" marker-end="url(#arrowR)"/>
+      <text x="807" y="204" font-size="16" fill="${RED}" font-weight="800">Poids P</text>
+      ${svgTag(553,66,v.work>0?'Travail moteur':v.work<0?'Travail résistant':'Travail nul',v.work>0?'#e8f6f0':'#fff1e9',v.work>0?'#088467':'#a96225')}
+      <text x="87" y="416" font-size="13" fill="#8ba0ba">Le déplacement s’effectue de A vers B, dans le champ de pesanteur uniforme.</text></svg>`;
+  }
+  function sceneSpring(v){
+    const end=535+v.x*185,base=145,coils=11,points=[`${base},224`];
+    for(let i=1;i<2*coils;i++){
+      const px=base+(end-base)*i/(2*coils),py=(i%2)?203:245;
+      points.push(`${px.toFixed(1)},${py}`);
+    }
+    points.push(`${end},224`);
+    const forceAbs=Math.abs(v.force),arrow=cap(forceAbs*3,30,155),start=end+34,finish=start+(v.force>0?arrow:-arrow);
+    return svgBegin()+`
+      <rect x="85" y="164" width="52" height="125" rx="5" fill="#879bb5"/>
+      ${[0,1,2,3,4,5,6].map(i=>`<line x1="88" y1="${178+i*16}" x2="132" y2="${152+i*16}" stroke="#e5ecf5" stroke-width="2"/>`).join('')}
+      <line x1="138" y1="274" x2="850" y2="274" stroke="#96abc6" stroke-width="4"/>
+      <line x1="535" y1="85" x2="535" y2="330" stroke="#a0aec0" stroke-width="2" stroke-dasharray="7 6"/>
+      ${svgTag(471,91,'x = 0 · repos','#f1f4f8','#74849d')}
+      <polyline points="${points.join(' ')}" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="${end}" y="190" width="74" height="70" rx="9" fill="url(#ball)" stroke="#1c55b6" stroke-width="3"/>
+      <circle cx="${end+37}" cy="226" r="6" fill="#d7e8ff"/>
+      ${v.force!==0?`<line x1="${start}" y1="153" x2="${finish}" y2="153" stroke="${RED}" stroke-width="3.5" marker-end="url(#arrowR)"/>`:''}
+      ${svgTag(580,127,`F = ${fmt(v.force,1)} N`,'#fff0ef','#bf3c45')}
+      <path d="M535 310V329M${end} 310V329M535 318H${end}" stroke="${ORANGE}" stroke-width="2.5"/>
+      ${svgTag(580,349,`x = ${fmt(v.x,2)} m`,'#fff6e6','#b8750b')}
+      <rect x="83" y="358" width="285" height="42" rx="9" fill="#edf4ff"/>
+      <text x="99" y="384" font-size="14" font-weight="750" fill="#2459b6">${v.x<0?'RESSORT COMPRIMÉ':v.x>0?'RESSORT ÉTIRÉ':'RESSORT AU REPOS'}</text>
+      <text x="88" y="425" font-size="12" fill="#91a1b5">Le ressort exerce une force opposée à la déformation.</text></svg>`;
+  }
+  function sceneEnergy(v){
+    const cy=82+v.pos*254;
+    const w=290,h=32,ratios=[v.epp/v.e0,v.ec/v.e0,v.loss/v.e0];
+    let xPos=575;
+    const segments=ratios.map((q,i)=>{const out=`<rect x="${xPos}" y="267" width="${w*q}" height="${h}" fill="${[BLUE,ORANGE,'#97a8bd'][i]}"/>`;xPos+=w*q;return out;}).join('');
+    return svgBegin()+`
+      <rect x="256" y="82" width="174" height="279" rx="12" fill="url(#plate)" stroke="#c4d2e4" stroke-width="2"/>
+      ${[0,1,2,3,4].map(i=>`<path d="M266 ${96+i*62}H420" stroke="#cbd6e5" stroke-width="1"/>`).join('')}
+      <rect x="300" y="${cy-20}" width="78" height="40" rx="10" fill="url(#ball)" stroke="#1f55b6" stroke-width="2"/>
+      <line x1="200" y1="82" x2="200" y2="337" stroke="#9fb1c8" stroke-width="2"/>
+      <line x1="193" y1="82" x2="207" y2="82" stroke="#9fb1c8" stroke-width="2"/>
+      <line x1="193" y1="337" x2="207" y2="337" stroke="#9fb1c8" stroke-width="2"/>
+      ${svgTag(87,207,`z = ${fmt(v.z,2)} m`)}
+      <text x="560" y="133" font-size="15" fill="#536a86">Répartition de l’énergie initiale</text>
+      <rect x="575" y="267" width="${w}" height="${h}" rx="5" fill="#e6edf5"/>
+      ${segments}
+      <text x="575" y="253" font-size="12" fill="#8192a8">0 %</text>
+      <text x="861" y="253" font-size="12" text-anchor="end" fill="#8192a8">100 %</text>
+      <circle cx="585" cy="170" r="6" fill="${BLUE}"/><text x="599" y="174" class="svg-label">Epp</text>
+      <circle cx="692" cy="170" r="6" fill="${ORANGE}"/><text x="706" y="174" class="svg-label">Ec</text>
+      <circle cx="779" cy="170" r="6" fill="#97a8bd"/><text x="792" y="174" class="svg-label">Dissipée</text>
+      <text x="575" y="338" font-size="16" fill="#203656" font-weight="800">Em = ${fmt(v.em,1)} J</text>
+      <text x="575" y="368" font-size="14" fill="#9a6670">Wf = −${fmt(v.loss,1)} J</text>
+      <text x="84" y="416" font-size="13" fill="#8ba0ba">Modèle d’une descente verticale avec frottement constant opposé au mouvement.</text></svg>`;
+  }
+  function renderScene(){
+    const a=state.act,v=getVals();
+    $('scene').innerHTML=[sceneFall,sceneGravity,sceneWork,sceneSpring,sceneEnergy][a](v);
+    const status=[
+      `${state.fall.ended?'● Impact atteint':state.fall.running?'● Chute en cours':'● Objet immobile au départ'} · t = ${fmt(v.t||0,2)} s`,
+      `● Altitude : ${fmt(v.z||0,1)} m · Référence : ${fmt(v.z0||0,1)} m`,
+      `● ${v.work>0?'Travail moteur':v.work<0?'Travail résistant':'Travail nul'}${!v.ok?' · B inaccessible':''}`,
+      `● ${v.x>0?'Extension':v.x<0?'Compression':'Équilibre'} · ressort idéal`,
+      `● ${v.r===0?'Énergie mécanique conservée':'Dissipation d’énergie'} · descente ${fmt(100*v.pos,0)} %`
+    ];
+    $('scene-status').innerHTML=`<span class="status-dot ${a===0&&state.fall.running?'run':''}"></span>${status[a].slice(2)}`;
+  }
+  function metric(title,value,sub){return `<div class="metric"><div class="metric-title">${title}</div><div class="metric-value">${value}</div><div class="metric-small">${sub}</div></div>`;}
+  function renderMetrics(){
+    const a=state.act,v=getVals(); let entries=[],formula='',notice='';
+    if(a===0){entries=[['Altitude actuelle',`${fmt(v.hNow)} m`,'z mesuré depuis le sol'],['Vitesse',`${fmt(v.v)} m/s`,'Chute libre sans air'],['Énergie potentielle',`${fmt(v.epp)} J`,'Epp = mgz'],['Énergie cinétique',`${fmt(v.ec)} J`,'Ec = ½mv²']];
+      formula='E<sub>pp</sub> + E<sub>c</sub> = mgh<sub>initial</sub>';
+      if(state.fall.ended)notice='Après l’impact, ce modèle cesse de décrire le mouvement. Les valeurs indiquées sont celles juste avant le contact.';}
+    if(a===1){entries=[['Énergie potentielle',`${fmt(v.epp)} J`,'Référence Epp(z₀) = 0'],['Différence d’altitude',`${fmt(v.diff,1)} m`,'z − z₀'],['Masse',`${fmt(v.m,1)} kg`,'m constante pendant la mesure'],['Signe',v.epp>0?'Positif':v.epp<0?'Négatif':'Nul','Dépend du niveau choisi']];
+      formula='E<sub>pp</sub>(z) = mg(z − z₀)';}
+    if(a===2){entries=[['Travail du poids',`${v.work>=0?'+':''}${fmt(v.work)} J`,'WAB(P) = Epp(A) − Epp(B)'],['Vitesse en B',v.ok?`${fmt(v.vb)} m/s`:'Impossible','Modèle sans frottements'],['Énergie Ec en A',`${fmt(v.ecA)} J`,'½mvA²'],['Énergie Ec en B',v.ok?`${fmt(v.ecB)} J`:'Non atteinte','Ec(B) = Ec(A) + WAB(P)']];
+      formula='W<sub>AB</sub>(P) = mg(z<sub>A</sub> − z<sub>B</sub>)';
+      if(!v.ok) notice='La vitesse initiale est insuffisante pour atteindre B en montant. L’énergie cinétique calculée en B serait négative : cette position n’est pas accessible.';}
+    if(a===3){entries=[['Énergie élastique',`${fmt(v.epe)} J`,'Epe ≥ 0'],['Force de rappel',`${v.force>=0?'+':''}${fmt(v.force,1)} N`,'Projection suivant x'],['Raideur',`${fmt(v.k,0)} N/m`,'Ressort supposé linéaire'],['Déformation',`${v.x>=0?'+':''}${fmt(v.x)} m`,'x > 0 extension · x < 0 compression']];
+      formula='E<sub>pe</sub> = ½ kx² &nbsp; · &nbsp; F<sub>x</sub> = −kx';}
+    if(a===4){entries=[['Énergie mécanique',`${fmt(v.em)} J`,'Em = Ec + Epp'],['Variation de Em',`${fmt(v.dEm)} J`,'ΔEm = Wf'],['Énergie cinétique',`${fmt(v.ec)} J`,'½mv²'],['Énergie dissipée',`${fmt(v.loss)} J`,'Égale à −Wf']];
+      formula='E<sub>c</sub> + E<sub>pp</sub> + E<sub>dissipée</sub> = E<sub>initiale</sub>';}
+    $('metrics').innerHTML=entries.map(e=>metric(...e)).join('');
+    $('formula').innerHTML=formula;
+    $('physics-notice').innerHTML=notice?`<div class="warning-banner">${notice}</div>`:'';
+  }
+  function lineGraph(lines,xMin,xMax,yMin,yMax,xTitle,yTitle,point){
+    const X=x=>64+(x-xMin)/(xMax-xMin)*487;
+    const Y=y=>205-(y-yMin)/(yMax-yMin)*171;
+    const grid=Array.from({length:5},(_,i)=>{const yt=yMin+i*(yMax-yMin)/4,y=Y(yt);
+      return `<path d="M64 ${y}H552" stroke="#e7edf5"/><text x="55" y="${y+4}" text-anchor="end" font-size="12" fill="#8295ac">${fmt(yt,yt<10&&yt>-10?1:0)}</text>`;}).join('');
+    const xgrid=Array.from({length:5},(_,i)=>{const xv=xMin+i*(xMax-xMin)/4,x=X(xv);
+      return `<path d="M${x} 35V205" stroke="#eef2f8"/><text x="${x}" y="224" text-anchor="middle" font-size="12" fill="#8295ac">${fmt(xv,1)}</text>`;}).join('');
+    const paths=lines.map(line=>`<polyline fill="none" stroke="${line.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${line.pts.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>`).join('');
+    const dot=point?`<circle cx="${X(point.x)}" cy="${Y(point.y)}" r="6.5" fill="${point.color||RED}" stroke="white" stroke-width="2.5"/>`:'';
+    return `<svg viewBox="0 0 630 255" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graphique ${yTitle} en fonction de ${xTitle}">
+       ${grid}${xgrid}<path d="M64 35V205H552" stroke="#a6b9d0" stroke-width="1.5"/>
+       ${paths}${dot}<text x="305" y="250" text-anchor="middle" font-size="12" fill="#7086a4">${xTitle}</text>
+       <text x="-119" y="16" transform="rotate(-90)" text-anchor="middle" font-size="12" fill="#7086a4">${yTitle}</text></svg>`;
+  }
+  function energyBars(v){
+    const max=Math.max(v.epA+v.ecA,v.epB+Math.max(0,v.ecB),1)*1.1;
+    const Y=y=>203-y/max*163;
+    const bar=(x,ep,ec,label)=>`<rect x="${x}" y="${Y(ep)}" width="100" height="${203-Y(ep)}" fill="${BLUE}" rx="3"/>
+      <rect x="${x}" y="${Y(ep+ec)}" width="100" height="${Y(ep)-Y(ep+ec)}" fill="${ORANGE}" rx="3"/>
+      <text x="${x+50}" y="226" text-anchor="middle" font-size="13" fill="#47617f" font-weight="700">${label}</text>`;
+    const b=bar(160,v.epA,v.ecA,'Position A')+(v.ok?bar(365,v.epB,Math.max(0,v.ecB),'Position B'):
+      `<text x="364" y="133" font-size="15" fill="#c0831f">Position B</text><text x="364" y="154" font-size="13" fill="#c0831f">inaccessible</text>`);
+    return `<svg viewBox="0 0 630 255" role="img" aria-label="Diagramme des énergies cinétique et potentielle aux points A et B">
+      ${[0,.5,1].map(q=>{const y=Y(q*max);return `<path d="M68 ${y}H559" stroke="#e6eef7"/><text x="56" y="${y+5}" text-anchor="end" font-size="12" fill="#8ba0b9">${fmt(q*max,0)}</text>`;}).join('')}
+      ${b}<text x="560" y="48" font-size="12" fill="${BLUE}">■ Epp</text>
+      <text x="560" y="66" font-size="12" fill="${ORANGE}">■ Ec</text>
+      <text x="22" y="23" font-size="12" fill="#7287a2">Énergie (J)</text></svg>`;
+  }
+  function renderChart(){
+    const a=state.act,v=getVals(); let html='',title='',hint='';
+    if(a===0){title='Échanges d’énergie pendant la chute';hint='Bleu : Epp · Orange : Ec';
+      const max=Math.max(1,v.e0),n=55,tmax=v.tf;
+      const ptsEpp=[],ptsEc=[];
+      for(let i=0;i<=n;i++){const t=tmax*i/n,z=Math.max(0,v.h-.5*G*t*t);ptsEpp.push([t,v.m*G*z]);ptsEc.push([t,max-v.m*G*z]);}
+      html=lineGraph([{pts:ptsEpp,color:BLUE},{pts:ptsEc,color:ORANGE}],0,tmax,0,max*1.08,'Temps t (s)','Énergie (J)',{x:v.t,y:v.epp,color:BLUE});}
+    if(a===1){title='Énergie potentielle en fonction de l’altitude';hint='Droite de pente mg';
+      const pts=Array.from({length:65},(_,i)=>{const z=-2+i*8/64;return [z,v.m*G*(z-v.z0)];});
+      const values=pts.map(p=>p[1]),ymin=Math.min(0,...values),ymax=Math.max(0,...values);
+      html=lineGraph([{pts,color:BLUE}],-2,6,ymin-8,ymax+8,'Altitude z (m)','Epp (J)',{x:v.z,y:v.epp});}
+    if(a===2){title='Bilan énergétique aux positions A et B';hint='Sommes identiques si B est accessible';html=energyBars(v);}
+    if(a===3){title='Courbe caractéristique Epe(x)';hint='Une parabole à minimum en x = 0';
+      const pts=Array.from({length:81},(_,i)=>{const x=-.8+i*.02;return [x,.5*v.k*x*x];});
+      html=lineGraph([{pts,color:BLUE}],-.8,.8,0,.5*v.k*.8**2*1.13,'Déformation x (m)','Epe (J)',{x:v.x,y:v.epe});}
+    if(a===4){title='Évolution des énergies pendant la descente';hint='Bleu : Epp · Orange : Ec · Vert : Em';
+      const ep=[],ec=[],em=[];
+      for(let i=0;i<=60;i++){const s=i/60,loss=v.e0*s*v.r/100;
+        ep.push([s,v.e0*(1-s)]);ec.push([s,v.e0*s-loss]);em.push([s,v.e0-loss]);}
+      html=lineGraph([{pts:ep,color:BLUE},{pts:ec,color:ORANGE},{pts:em,color:TEAL}],0,1,0,v.e0*1.08,'Avancement de la descente','Énergie (J)',{x:v.pos,y:v.em,color:TEAL});}
+    $('chart-title').textContent=title;
+    $('chart-hint').textContent=hint;
+    $('chart').innerHTML=html;
+  }
+  function update(light=false){renderScene();renderMetrics();if(!light)renderChart();}
+  function renderQuiz(){
+    const q=quizzes[state.act],answer=state.responses[state.act];
+    $('quiz').innerHTML=`<p class="quiz-question">${q.q}</p><div class="quiz-options">${q.a.map((option,i)=>{
+      const chosen=answer===i,verified=answer!==undefined;
+      return `<button class="quiz-opt ${chosen?'selected':''} ${verified&&i===q.c?'correct':''} ${chosen&&i!==q.c?'wrong':''}" data-answer="${i}">${String.fromCharCode(65+i)}. ${option}</button>`;
+    }).join('')}</div>${answer!==undefined?`<div class="feedback ${answer===q.c?'good':'bad'}">${answer===q.c?'Bonne réponse. ':'À revoir. '}${q.why}</div>`:''}`;
+    $('quiz').querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>{
+      state.responses[state.act]=Number(b.dataset.answer);renderQuiz();
+    }));
+  }
+  function record(){
+    const a=state.act,v=getVals();let values;
+    if(a===0)values=['Situation de départ',`m = ${fmt(v.m,1)} kg · h = ${fmt(v.h,1)} m`,`Epp = ${fmt(v.epp)} J · Ec = ${fmt(v.ec)} J`];
+    if(a===1)values=['Énergie de pesanteur',`m = ${fmt(v.m,1)} kg · z = ${fmt(v.z,1)} m · z₀ = ${fmt(v.z0,1)} m`,`Epp = ${fmt(v.epp)} J`];
+    if(a===2)values=['Travail du poids',`zA = ${fmt(v.za,1)} m · zB = ${fmt(v.zb,1)} m`,`WAB = ${fmt(v.work)} J · ${v.ok?`vB = ${fmt(v.vb)} m/s`:'B inaccessible'}`];
+    if(a===3)values=['Énergie élastique',`k = ${fmt(v.k,0)} N/m · x = ${fmt(v.x)} m`,`Epe = ${fmt(v.epe)} J · Fx = ${fmt(v.force,1)} N`];
+    if(a===4)values=['Bilan énergétique',`s = ${fmt(v.pos)} · frottements = ${fmt(v.r,0)} %`,`Em = ${fmt(v.em)} J · Wf = −${fmt(v.loss)} J`];
+    state.logs.push(values);renderTable();
+  }
+  function escapeHtml(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
+  function renderTable(){
+    $('log-count').textContent=state.logs.length+' mesure'+(state.logs.length>1?'s':'');
+    $('table-area').innerHTML=state.logs.length?
+      `<div class="table-wrap"><table><thead><tr><th>Nº</th><th>Activité</th><th>Paramètres</th><th>Résultats</th></tr></thead><tbody>${state.logs.map((r,i)=>`<tr><td>${i+1}</td>${r.map(x=>`<td>${escapeHtml(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:
+      '<div class="empty">Aucune mesure enregistrée pour l’instant.<br>Modifiez les paramètres, puis cliquez sur « Enregistrer la mesure ».</div>';
+    $('csv-btn').disabled=!state.logs.length;
+    $('clear-btn').disabled=!state.logs.length;
+  }
+  function downloadCsv(){
+    if(!state.logs.length)return;
+    const rows=[['Numéro','Activité','Paramètres','Résultats'],...state.logs.map((r,i)=>[i+1,...r])];
+    const csv='\uFEFF'+rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='observations_energies_potentielles.csv';
+    document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function renderAll(){
+    renderNav();
+    $('lesson-title').textContent=titles[state.act][1];
+    $('lesson-subtitle').textContent=titles[state.act][2]+' — manipulez les grandeurs, observez le phénomène et construisez une conclusion.';
+    renderPhases();renderControls();renderActions();renderProtocol();update();renderQuiz();renderTable();
+  }
+  $('record-btn').addEventListener('click',record);
+  $('csv-btn').addEventListener('click',downloadCsv);
+  $('clear-btn').addEventListener('click',()=>{state.logs=[];renderTable();});
+  renderAll();
+  </script>
+</body>
+</html>
